@@ -1,0 +1,51 @@
+version: "3.8"
+
+services:
+  nginx:
+    image: nginx:latest
+    container_name: encuestas_nginx
+    ports:
+      - "8088:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - encuestas_net
+
+  frontend:
+    image: nginx:alpine
+    container_name: encuestas_frontend
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+    expose:
+      - "3000"
+    networks:
+      - encuestas_net
+
+  backend:
+    build: ./backend 
+    container_name: encuestas_backend
+    expose:
+      - "5000"
+    depends_on:
+      - db
+    networks:
+      - encuestas_net
+
+  db:
+    image: postgres:15
+    container_name: encuestas_db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=encuestas
+    volumes:
+      - ./db_data:/var/lib/postgresql/data
+    networks:
+      - encuestas_net
+
+networks:
+  encuestas_net:
+    driver: bridge
